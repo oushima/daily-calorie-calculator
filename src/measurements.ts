@@ -1,5 +1,23 @@
 export type Units = 'metric' | 'us'
 
+// KEEP: use only an explicit region. Maximizing a bare "en" would guess US units.
+// Covered by the browser measurement preferences test.
+export function detectUnits(tag: string): Units {
+  try {
+    const locale = new Intl.Locale(tag)
+    const extensions = locale
+      .toString()
+      .split('-u-')[1]
+      ?.split(/-[a-z0-9]-/)[0]
+    const system = extensions?.match(/(?:^|-)ms-(metric|uksystem|ussystem)(?:-|$)/)?.[1]
+    if (system) return system === 'ussystem' ? 'us' : 'metric'
+    const override = extensions?.match(/(?:^|-)rg-([a-z]{2}|[0-9]{3})zzzz(?:-|$)/)?.[1]
+    return (override?.toUpperCase() ?? locale.region) === 'US' ? 'us' : 'metric'
+  } catch {
+    return 'metric'
+  }
+}
+
 const cmPerInch = 2.54
 const kgPerPound = 0.45359237
 

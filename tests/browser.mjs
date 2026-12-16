@@ -34,10 +34,73 @@ async function checkAccessibility(page) {
     [],
   )
 }
+async function choose(page, id, value) {
+  const trigger = page.locator('#' + id)
+  const item = page.locator('#' + id + '-option-' + value)
+  await trigger.click()
+  await item.click()
+  assert.equal(await trigger.getAttribute('aria-expanded'), 'false')
+  assert.equal(await item.getAttribute('aria-selected'), 'true')
+}
+
+async function checkMenus(page, width, engine) {
+  assert.equal(await page.locator('select').count(), 0)
+  assert.equal(await page.getByRole('combobox').count(), 3)
+  const language = page.locator('#language')
+  const box = page.locator('#language-options')
+  await language.focus()
+  await page.keyboard.press('Enter')
+  assert.equal(await language.getAttribute('aria-activedescendant'), 'language-option-auto')
+  await page.keyboard.press('n')
+  assert.equal(await language.getAttribute('aria-activedescendant'), 'language-option-nl')
+  await page.keyboard.press('Escape')
+  await page.keyboard.press('Space')
+  assert.equal(await language.getAttribute('aria-activedescendant'), 'language-option-auto')
+  await page.keyboard.press('Escape')
+  assert.equal(await language.getAttribute('aria-expanded'), 'false')
+  assert.ok(await language.evaluate((el) => document.activeElement === el))
+  if (width === 375) await language.tap()
+  else await language.click()
+  if (engine === chromium) await checkAccessibility(page)
+  const rect = await box.boundingBox()
+  assert.ok(rect && rect.x >= 0 && rect.x + rect.width <= width + 1)
+  if (width === 768)
+    assert.equal(await box.evaluate((el) => getComputedStyle(el).transitionDuration), '0s')
+  if (width === 375) await page.locator('h1').tap()
+  else await page.locator('h1').click()
+  assert.equal(await language.getAttribute('aria-expanded'), 'false')
+  const activity = page.locator('#activity')
+  await activity.focus()
+  await page.keyboard.press('Enter')
+  await page.keyboard.press('End')
+  assert.equal(await activity.getAttribute('aria-activedescendant'), 'activity-option-intense')
+  assert.equal(
+    await page.locator('#activity-option-moderate').getAttribute('aria-selected'),
+    'true',
+  )
+  await page.keyboard.press('ArrowUp')
+  await page.keyboard.press('Tab')
+  assert.equal(
+    await page.locator('#activity-option-vigorous').getAttribute('aria-selected'),
+    'true',
+  )
+  await page.locator('.reset').click()
+  if (width === 375) {
+    await page.locator('#formula').tap()
+    await page.locator('#formula-option-original').tap()
+    assert.equal(
+      await page.locator('#formula-option-original').getAttribute('aria-selected'),
+      'true',
+    )
+    await page.locator('.reset').click()
+  }
+}
+
 async function exercise(browser, url, { width, height, locale, lang, title }) {
   const context = await browser.newContext({
     locale,
     viewport: { width, height },
+    hasTouch: width === 375,
     reducedMotion: width === 768 ? 'reduce' : 'no-preference',
   })
   const page = await context.newPage()
@@ -71,8 +134,20 @@ async function exercise(browser, url, { width, height, locale, lang, title }) {
       await page.evaluate(() => [...document.images].every((img) => img.naturalWidth > 0)),
       true,
     )
-    assert.equal(await page.locator('#language').inputValue(), 'auto')
+    const initialUnits = locale === 'en-US' ? 'us' : 'metric'
+    const checkedUnit = () => page.locator('[name=units]:checked').inputValue()
+    assert.equal(await checkedUnit(), initialUnits)
+    assert.equal(await page.locator('#language-option-auto').getAttribute('aria-selected'), 'true')
     assert.equal(await total(), 2556)
+    if (width === 768) {
+      const onTop = await page.locator('output strong, output span').evaluateAll((nodes) =>
+        nodes.every((node) => {
+          const { x, y, width, height } = node.getBoundingClientRect()
+          return document.elementFromPoint(x + width / 2, y + height / 2) === node
+        }),
+      )
+      assert.ok(onTop, 'The ring must leave the total and unit selectable')
+    }
     if (width === 768)
       assert.equal(
         await page.locator('output strong').evaluate((el) => getComputedStyle(el).animationName),
@@ -90,6 +165,9 @@ async function exercise(browser, url, { width, height, locale, lang, title }) {
       }
     }
     await checkLayout(page)
+    await checkMenus(page, width, browser.browserType())
+    assert.equal(await checkedUnit(), initialUnits)
+    if (initialUnits === 'us') await page.locator('.units label').first().click()
     const widths = await page
       .locator('.units label')
       .evaluateAll((labels) => labels.map((label) => label.clientWidth))
@@ -114,9 +192,9 @@ async function exercise(browser, url, { width, height, locale, lang, title }) {
         .then((value) => parseFloat(value))
     const initial = await length()
     assert.ok(Math.abs((initial + 14) / (100 * Math.PI) - 1649 / 2556) < 0.00001)
-    await page.selectOption('#activity', 'sedentary')
+    await choose(page, 'activity', 'sedentary')
     assert.ok((await length()) > initial)
-    await page.selectOption('#activity', 'moderate')
+    await choose(page, 'activity', 'moderate')
     await page.locator('.sex').last().click()
     assert.equal(await total(), 2298)
     await page.fill('#kg', '７０，５')
@@ -134,8 +212,8 @@ async function exercise(browser, url, { width, height, locale, lang, title }) {
     assert.ok(await page.locator('#error-height').isVisible())
     await page.fill('#inches', '7.5')
     await page.fill('#pounds', '135')
-    await page.selectOption('#activity', 'light')
-    await page.selectOption('#formula', 'original')
+    await choose(page, 'activity', 'light')
+    await choose(page, 'formula', 'original')
     const estimate = await total()
     assert.ok(estimate > 0 && estimate !== 2306)
     await page.locator('.units label').first().click()
@@ -149,16 +227,18 @@ async function exercise(browser, url, { width, height, locale, lang, title }) {
     if (browser.browserType() === chromium) await checkAccessibility(page)
     await page.locator('tbody button').nth(1).click()
     assert.equal(await total(), 2628)
-    await page.selectOption('#language', lang === 'ja' ? 'nl' : 'ja')
+    await choose(page, 'language', lang === 'ja' ? 'nl' : 'ja')
+    assert.equal(await checkedUnit(), 'metric')
     const savedLang = await page.locator('html').getAttribute('lang')
     assert.notEqual(savedLang, lang)
     await page.reload()
     await page.locator('output').waitFor()
     assert.equal(await page.locator('html').getAttribute('lang'), savedLang)
+    assert.equal(await checkedUnit(), initialUnits)
     assert.equal(await total(), 2556)
     const keys = await page.evaluate(() => Object.keys(localStorage))
     assert.deepEqual(keys, ['daily-calories.language'])
-    await page.selectOption('#language', 'auto')
+    await choose(page, 'language', 'auto')
     await checkTitle()
     assert.deepEqual(failures, [])
     console.log(browser.browserType().name(), width, lang, 'passed')

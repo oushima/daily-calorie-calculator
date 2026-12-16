@@ -8,7 +8,7 @@ How much energy do you use in a day? Change the example measurements to see how 
 
 **Compare formulas** shows Mifflin–St Jeor and both Harris–Benedict equations side by side. These are estimates for adults. All calculations run in your browser.
 
-Choose metric or US units. The calculator follows your browser language and remembers a manual choice of English (US), 日本語 or Nederlands. Measurements disappear on reload.
+The calculator uses your browser’s language and units, with metric as the fallback. Switch between metric and US units or choose English (US), 日本語 or Nederlands. Only your language choice is saved.
 
 ## Run locally
 

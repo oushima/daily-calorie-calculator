@@ -1,7 +1,7 @@
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
 import { estimate, formulas, factors, type Profile } from '../src/energy.ts'
-import { edit, example, fromUS, parseNumber, toUS } from '../src/measurements.ts'
+import { detectUnits, edit, example, fromUS, parseNumber, toUS } from '../src/measurements.ts'
 import { detectLanguage } from '../src/languages.ts'
 
 const profile: Profile = { age: 30, weight: 70, height: 175, sex: 'male', activity: 'moderate' }
@@ -83,4 +83,23 @@ test('automatic language follows the first supported browser preference', () => 
   assert.equal(detectLanguage(['en-GB', 'nl']), 'en-US')
   assert.equal(detectLanguage(['fr']), 'en-US')
   assert.equal(detectLanguage([]), 'en-US')
+})
+
+test('browser measurement preferences take precedence, with metric for ambiguous locales', () => {
+  for (const tag of ['en-US', 'es-US', 'en-CA-u-ms-ussystem', 'nl-NL-u-rg-uszzzz']) {
+    assert.equal(detectUnits(tag), 'us', tag)
+  }
+  for (const tag of [
+    'en',
+    'en-GB',
+    'nl-NL',
+    'ja-JP',
+    'en-US-u-ms-metric',
+    'en-US-u-rg-gbzzzz',
+    'en-US-u-ms-uksystem',
+    'invalid_tag',
+    '',
+  ]) {
+    assert.equal(detectUnits(tag), 'metric', tag)
+  }
 })

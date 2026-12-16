@@ -13,8 +13,17 @@ async function capture(url) {
     const page = await browser.newPage()
     await page.goto(url)
     await page.waitForSelector('output')
+    for (const id of ['language', 'activity', 'formula']) {
+      await page.click('#' + id)
+      const file = join(dir, id + '-open.html')
+      writeFileSync(file, await page.content())
+      files.push(file)
+      await page.keyboard.press('Escape')
+    }
+    await page.locator('.units label').first().click()
     for (const locale of ['en-US', 'ja', 'nl']) {
-      await page.selectOption('#language', locale)
+      await page.click('#language')
+      await page.click('#language-option-' + locale)
       for (const state of ['metric', 'us', 'invalid']) {
         if (state === 'us') await page.locator('.units label').last().click()
         if (state === 'invalid') await page.fill('#age', '')

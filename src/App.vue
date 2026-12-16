@@ -6,7 +6,6 @@ import {
   Calculator,
   ChartColumn,
   Check,
-  ChevronDown,
   ChevronRight,
   Flame,
   Globe,
@@ -18,15 +17,39 @@ import {
 } from '@lucide/vue'
 import { useHeader } from './useHeader'
 import { copy } from './copy'
-import { languages, detectLanguage, readPreference, savePreference } from './languages'
-import { estimate, formulas, type Activity, type Formula, type Sex } from './energy'
-import { edit, example, inRange, parseNumber, type Field, type Units } from './measurements'
+import {
+  languages,
+  detectLanguage,
+  readPreference,
+  savePreference,
+  type Language,
+} from './languages'
+import { estimate, factors, formulas, type Activity, type Formula, type Sex } from './energy'
+import ChoiceMenu from './ChoiceMenu.vue'
+import {
+  detectUnits,
+  edit,
+  example,
+  inRange,
+  parseNumber,
+  type Field,
+  type Units,
+} from './measurements'
 import NumberField from './NumberField.vue'
 
 const hidden = useHeader()
 const preference = ref(readPreference())
+const browserUnits = ref(detectUnits(navigator.language))
+const manualUnits = ref<Units>()
+const units = computed({
+  get: () => manualUnits.value ?? browserUnits.value,
+  set: (value: Units) => {
+    manualUnits.value = value
+  },
+})
 const browserLanguage = ref(detectLanguage(navigator.languages))
 function languageChanged() {
+  browserUnits.value = detectUnits(navigator.language)
   browserLanguage.value = detectLanguage(navigator.languages)
 }
 window.addEventListener('languagechange', languageChanged)
@@ -42,7 +65,24 @@ watchEffect(() => {
   document.title = t.value.title
 })
 
-const units = ref<Units>('metric')
+const languageOptions = computed(() => [
+  { value: 'auto' as const, label: t.value.auto },
+  ...(Object.keys(languages) as Language[]).map((value) => ({
+    value,
+    label: languages[value],
+    lang: value,
+  })),
+])
+const activityOptions = computed(() =>
+  (Object.keys(factors) as Activity[]).map((value) => {
+    const [label, description] = t.value.levels[value]
+    return { value, label, description }
+  }),
+)
+const formulaOptions = computed(() =>
+  formulas.map((value) => ({ value, label: t.value.names[value] })),
+)
+
 const metric = computed(() => units.value === 'metric')
 const sex = ref<Sex>('male')
 const activity = ref<Activity>('moderate')
@@ -131,17 +171,15 @@ const arcs = computed(() => {
         >
           <CircleHelp :size="20" aria-hidden="true" /><span>{{ t.how }}</span>
         </button>
-        <label class="language relative inline-flex items-center gap-2">
+        <ChoiceMenu
+          id="language"
+          v-model="preference"
+          :label="t.language"
+          :options="languageOptions"
+          compact
+        >
           <Globe :size="18" aria-hidden="true" />
-          <span>{{ preference === 'auto' ? t.auto : languages[preference] }}</span>
-          <ChevronDown :size="16" aria-hidden="true" />
-          <select id="language" v-model="preference" :aria-label="t.language">
-            <option value="auto">{{ t.auto }}</option>
-            <option v-for="(label, id) in languages" :key="id" :value="id" :lang="id">
-              {{ label }}
-            </option>
-          </select>
-        </label>
+        </ChoiceMenu>
       </div>
     </div>
   </header>
@@ -235,30 +273,25 @@ const arcs = computed(() => {
             </template>
           </div>
         </div>
-        <label class="block">
+        <div>
           <span class="field-name">{{ t.activity }}</span>
-          <span class="picker relative block">
+          <ChoiceMenu
+            id="activity"
+            v-model="activity"
+            :label="t.activity"
+            :options="activityOptions"
+            described-by="description"
+          >
             <Pulse :size="20" aria-hidden="true" />
-            <select id="activity" v-model="activity" aria-describedby="description" class="control">
-              <option v-for="(level, key) in t.levels" :key="key" :value="key">
-                {{ level[0] }}
-              </option>
-            </select>
-            <ChevronDown :size="20" aria-hidden="true" />
-          </span>
+          </ChoiceMenu>
           <span id="description" class="hint block">{{ t.levels[activity][1] }}</span>
-        </label>
-        <label class="block">
+        </div>
+        <div>
           <span class="field-name">{{ t.formula }}</span>
-          <span class="picker formula relative flex items-center">
+          <ChoiceMenu id="formula" v-model="formula" :label="t.formula" :options="formulaOptions">
             <Calculator :size="20" aria-hidden="true" />
-            <span class="control flex items-center" aria-hidden="true">{{ t.names[formula] }}</span>
-            <select id="formula" v-model="formula">
-              <option v-for="id in formulas" :key="id" :value="id">{{ t.names[id] }}</option>
-            </select>
-            <ChevronDown :size="20" aria-hidden="true" />
-          </span>
-        </label>
+          </ChoiceMenu>
+        </div>
       </form>
 
       <section class="sheet result flex flex-col" aria-labelledby="result">

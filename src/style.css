@@ -1,4 +1,5 @@
 @import './tokens.css';
+@import './choice.css';
 @import 'tailwindcss/utilities' source(none);
 
 @source "./*.vue";
@@ -47,7 +48,6 @@ body {
 }
 
 button,
-select,
 input,
 fieldset {
   font: inherit;
@@ -59,7 +59,6 @@ fieldset {
 }
 
 button,
-select,
 .sex,
 .units label {
   cursor: pointer;
@@ -136,14 +135,6 @@ h1 img {
   min-height: 44px;
   font-weight: 550;
   background: var(--white);
-}
-
-.language select {
-  position: absolute;
-  inset: 0;
-  opacity: 0;
-  width: 100%;
-  height: 100%;
 }
 
 .intro {
@@ -308,28 +299,6 @@ dialog {
   padding-right: 12px;
 }
 
-.picker select {
-  appearance: none;
-  padding: 8px 44px 8px 48px;
-  text-overflow: ellipsis;
-}
-
-.picker svg {
-  pointer-events: none;
-  position: absolute;
-  top: 50%;
-  transform: translateY(-50%);
-}
-
-.picker svg:where(:first-child) {
-  left: 16px;
-  color: var(--muted);
-}
-
-.picker svg:where(:last-child) {
-  right: 16px;
-}
-
 .hint,
 .error {
   margin-top: 8px;
@@ -397,6 +366,8 @@ output {
 }
 
 output {
+  /* KEEP: rotation puts the ring above the settled text. The browser test checks the hit target. */
+  z-index: 1;
   gap: 4px;
   font-weight: 550;
   font-size: 1.0625rem;
@@ -428,19 +399,6 @@ output strong {
 
 .breakdown div + div .swatch {
   background: var(--activity);
-}
-
-.formula .control {
-  padding: 10px 40px 10px 48px;
-  line-height: 1.4;
-}
-
-.formula select {
-  position: absolute;
-  inset: 0;
-  opacity: 0;
-  width: 100%;
-  height: 100%;
 }
 
 .breakdown {
@@ -577,8 +535,6 @@ th button {
 :focus-visible,
 .sex:has(:focus-visible),
 .units label:has(:focus-visible),
-.language:has(:focus-visible),
-.formula:has(:focus-visible) .control,
 .quantity .control:has(:focus-visible) {
   outline: 3px solid var(--focus);
   outline-offset: 3px;
@@ -624,7 +580,6 @@ button:active {
   }
 
   .control:hover,
-  .formula:hover .control,
   .language:hover {
     border-color: var(--muted);
   }
@@ -710,9 +665,17 @@ button:active {
     color: var(--red);
   }
 
-  .language span,
-  .language svg:where(:last-of-type) {
+  .language .choice-chevron {
     display: none;
+  }
+
+  .language .choice-value {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: clip;
+    clip-path: inset(50%);
+    white-space: nowrap;
   }
 
   .language svg:where(:first-child) {
@@ -732,7 +695,7 @@ button:active {
     padding-top: 8px;
   }
 
-  header.away:not(:has(:focus-visible)) {
+  header.away:not(:has(:focus-visible, [aria-expanded='true'])) {
     transform: translateY(-100%);
   }
 
@@ -797,18 +760,6 @@ button:active {
     font-size: 0.8125rem;
   }
 
-  .picker select {
-    padding-inline: 40px 36px;
-  }
-
-  .picker svg:where(:first-child) {
-    left: 12px;
-  }
-
-  .picker svg:where(:last-child) {
-    right: 12px;
-  }
-
   .summary {
     padding: 20px 12px 4px;
   }
@@ -819,10 +770,6 @@ button:active {
 
   output strong {
     font-size: 3.125rem;
-  }
-
-  .formula .control {
-    padding-inline: 40px 36px;
   }
 
   footer {

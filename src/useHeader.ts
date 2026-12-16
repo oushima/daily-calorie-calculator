@@ -28,6 +28,7 @@ export function useHeader() {
     window.addEventListener(
       'keydown',
       (e) => {
+        if (e.defaultPrevented) return
         if (['ArrowDown', 'ArrowUp', 'PageDown', 'PageUp', 'Home', 'End', ' '].includes(e.key))
           track()
       },
