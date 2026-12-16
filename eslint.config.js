@@ -5,7 +5,7 @@ import globals from 'globals'
 import ts from 'typescript-eslint'
 
 export default defineConfig(
-  globalIgnores(['dist/', 'records/', '.hallmark/']),
+  globalIgnores(['docs/', 'records/', '.hallmark/']),
   js.configs.recommended,
   { files: ['tests/browser.mjs'], languageOptions: { globals: globals.browser } },
   { files: ['**/*.{mjs,js}'], languageOptions: { globals: globals.node } },

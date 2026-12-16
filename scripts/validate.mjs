@@ -6,7 +6,7 @@ import checker from 'vnu-jar'
 import { withPreview } from './preview.mjs'
 
 const dir = mkdtempSync(join(tmpdir(), 'daily-calories-'))
-const files = ['index.html', ...globSync(['dist/**/*.{html,svg,css}', 'docs/**/*.svg'])]
+const files = ['index.html', ...globSync(['docs/**/*.{html,svg,css}', 'design/**/*.svg'])]
 async function capture(url) {
   const browser = await chromium.launch()
   try {
