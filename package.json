@@ -1,14 +1,53 @@
 {
-  "name": "npm-init",
-  "version": "1.0.0",
-  "description": "Calculate calorie intake.",
-  "main": "index.js",
-  "scripts": {
-    "test": "echo \"Error: no test specified\" && exit 1"
-  },
+  "name": "daily-calorie-calculator",
+  "version": "2.0.0",
+  "description": "Daily and resting calorie estimates in English, Japanese and Dutch.",
+  "private": true,
   "author": "Dennis Juman",
   "license": "ISC",
+  "type": "module",
+  "engines": {
+    "node": ">=24"
+  },
+  "scripts": {
+    "dev": "vite",
+    "dev:lan": "vite --host 0.0.0.0",
+    "build": "vue-tsc --noEmit && vite build",
+    "preview": "vite preview",
+    "lint": "eslint . --max-warnings 0 && stylelint 'src/**/*.css' --max-warnings 0 && prettier --check .",
+    "format": "prettier --write .",
+    "test": "node --test tests/*.test.ts",
+    "test:browser": "node tests/browser.mjs",
+    "validate": "node scripts/validate.mjs",
+    "check": "npm run lint && npm test && npm run build && npm run test:browser && npm run validate"
+  },
+  "dependencies": {
+    "@fontsource-variable/inter": "^5.3.2",
+    "@lucide/vue": "^1.93.0",
+    "vue": "^3.5.47"
+  },
   "devDependencies": {
-    "webpack": "^5.36.2"
+    "@axe-core/playwright": "^4.14.1",
+    "@eslint/js": "^10.0.1",
+    "@tailwindcss/vite": "^4.3.5",
+    "@types/node": "^24.19.5",
+    "@vitejs/plugin-vue": "^6.1.1",
+    "eslint": "^10.17.0",
+    "eslint-plugin-vue": "^10.13.0",
+    "globals": "^17.15.0",
+    "playwright": "^1.66.0",
+    "prettier": "^3.10.3",
+    "stylelint": "^18.2.0",
+    "stylelint-config-standard": "^41.1.0",
+    "tailwindcss": "^4.3.5",
+    "typescript": "^6.0.3",
+    "typescript-eslint": "^8.76.0",
+    "vite": "^8.4.4",
+    "vnu-jar": "^26.12.12",
+    "vue-tsc": "^3.4.2"
+  },
+  "allowScripts": {
+    "vnu-jar": false,
+    "fsevents": false
   }
 }

@@ -1,0 +1,122 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1472" height="1112" viewBox="0 0 1472 1112">
+  <title>Daily calorie calculator layouts</title>
+  <desc>Desktop pairs the input form with the daily result. Small screens stack the two. The comparison dialog lists all three estimates and lets the reader choose a formula.</desc>
+  <style>
+    text { font-family: system-ui,sans-serif; font-size: 15px; fill: #293d50 }
+    .title { font-size: 30px; font-weight: 700 }
+    .heading { font-size: 21px; font-weight: 650 }
+    .label { font-weight: 600 }
+    .value { font-size: 47px; font-weight: 700 }
+    .secondary { fill: #536779 }
+    .panel { fill: white; stroke: #bac4cb; stroke-width: 1.5 }
+    .field { fill: none; stroke: #84919d; stroke-width: 1.5 }
+    .selected { fill: #e6edf2; stroke: #506576; stroke-width: 1.5 }
+    .rule { fill: none; stroke: #bac4cb; stroke-width: 1.5 }
+    .choice { fill: #285980; font-weight: 600 }
+  </style>
+  <defs>
+    <g id="details">
+      <rect class="panel" width="420" height="452" rx="14"/>
+      <text class="heading" x="24" y="46">Your details</text>
+      <rect class="field" x="244" y="18" width="152" height="40" rx="8"/>
+      <rect class="selected" x="244" y="18" width="76" height="40" rx="8"/>
+      <text text-anchor="middle" x="282" y="43">Metric</text>
+      <text text-anchor="middle" x="358" y="43">US</text>
+      <text class="label" x="24" y="92">Sex</text>
+      <rect class="selected" x="24" y="104" width="180" height="42" rx="8"/>
+      <rect class="field" x="216" y="104" width="180" height="42" rx="8"/>
+      <text x="114" y="130" text-anchor="middle">Male</text>
+      <text x="306" y="130" text-anchor="middle">Female</text>
+      <g transform="translate(24 182)">
+        <text class="label">Age</text>
+        <text class="label" x="128">Height</text>
+        <text class="label" x="256">Weight</text>
+        <rect class="field" y="12" width="116" height="42" rx="8"/>
+        <rect class="field" x="128" y="12" width="116" height="42" rx="8"/>
+        <rect class="field" x="256" y="12" width="116" height="42" rx="8"/>
+        <text x="14" y="39">30 yrs</text>
+        <text x="142" y="39">175 cm</text>
+        <text x="270" y="39">70 kg</text>
+      </g>
+      <text class="label" x="24" y="270">Activity level</text>
+      <rect class="field" x="24" y="282" width="372" height="42" rx="8"/>
+      <text x="40" y="309">Moderately active</text>
+      <text class="secondary" x="24" y="347">Moderate exercise 3–5 days a week</text>
+      <text class="label" x="24" y="376">Formula</text>
+      <rect class="field" x="24" y="388" width="372" height="42" rx="8"/>
+      <text x="40" y="415">Mifflin–St Jeor</text>
+      <path d="M364 300l7 7 7-7m-14 106 7 7 7-7" class="field"/>
+    </g>
+    <g id="result" text-anchor="middle">
+      <rect class="panel" width="420" height="452" rx="14"/>
+      <text class="heading" x="210" y="45">Daily calorie needs</text>
+      <g fill="none" stroke-width="18" stroke-linecap="round">
+        <path d="M222 70A100 100 0 1 1 139 240" stroke="#f6324b"/>
+        <path d="M122 219A100 100 0 0 1 198 70" stroke="#ff958c"/>
+      </g>
+      <text class="value" x="210" y="178">2,556</text>
+      <text class="label" x="210" y="204">kcal/day</text>
+      <text x="210" y="302">To maintain your current weight</text>
+      <path d="M210 326v53M0 400h420" class="rule"/>
+      <text x="105" y="344">At rest</text>
+      <text class="label" x="105" y="372">1,649 kcal</text>
+      <text x="315" y="344">Activity</text>
+      <text class="label" x="315" y="372">907 kcal</text>
+      <text class="choice" x="210" y="432">Compare formulas</text>
+    </g>
+  </defs>
+  <rect width="1472" height="1112" fill="#f3f5f6"/>
+  <text class="title" x="48" y="60">Daily calorie calculator</text>
+  <text class="secondary" x="48" y="92">Layout and interactions</text>
+  <g transform="translate(48 162)">
+    <text class="heading" y="-24">Desktop</text>
+    <rect class="panel" width="920" height="662" rx="12"/>
+    <text class="title" x="28" y="68">Daily calorie calculator</text>
+    <text x="614" y="68">How it works</text>
+    <text x="776" y="68">Automatic</text>
+    <text class="secondary" x="28" y="118">Adjust the example values to estimate how many calories you burn each day.</text>
+    <text x="846" y="118">Reset</text>
+    <use href="#details" x="28" y="162"/>
+    <use href="#result" x="472" y="162"/>
+    <text class="secondary" x="28" y="644">Your measurements stay on this device.</text>
+    <text class="secondary" x="714" y="644">Estimates for adults only.</text>
+  </g>
+  <g transform="translate(1020 162)">
+    <text class="heading" y="-24">Phone and tablet</text>
+    <rect class="panel" width="404" height="910" rx="12"/>
+    <text class="heading" x="24" y="45">Daily calorie calculator</text>
+    <text x="281" y="45">Help</text>
+    <text x="329" y="45">Lang.</text>
+    <text x="333" y="94">Reset</text>
+    <text class="secondary" x="24" y="87">Adjust the example values for a</text>
+    <text class="secondary" x="24" y="109">daily estimate.</text>
+    <g transform="translate(38 146) scale(.78)">
+      <use href="#details"/>
+      <use href="#result" y="470"/>
+    </g>
+    <text class="secondary" x="202" y="892" text-anchor="middle">Privacy and estimate notice</text>
+  </g>
+  <g transform="translate(48 868)">
+    <rect class="panel" width="486" height="204" rx="12"/>
+    <text class="heading" x="20" y="36">Compare formulas</text>
+    <text x="426" y="35">Close</text>
+    <text class="secondary" x="20" y="73">Formula</text>
+    <text class="secondary" x="291" y="73">At rest</text>
+    <text class="secondary" x="395" y="73">Daily total</text>
+    <path class="rule" d="M20 85h446 M20 120h446 M20 156h446"/>
+    <text class="choice" x="20" y="109">Mifflin–St Jeor</text>
+    <text class="choice" x="20" y="144">Harris–Benedict (revised)</text>
+    <text class="choice" x="20" y="179">Harris–Benedict (original)</text>
+    <g text-anchor="end">
+      <text x="336" y="109">1,649</text><text x="460" y="109">2,556</text>
+      <text x="336" y="144">1,696</text><text x="460" y="144">2,628</text>
+      <text x="336" y="179">1,702</text><text x="460" y="179">2,638</text>
+    </g>
+    <text class="heading" x="524" y="35">Changing an estimate</text>
+    <text x="524" y="72">Edits update the total and its two parts.</text>
+    <text x="524" y="101">Invalid fields replace the estimate with a dash.</text>
+    <text x="524" y="130">Choose a formula in the table to apply it.</text>
+    <text x="524" y="159">Reset restores the example in the current units.</text>
+    <text x="524" y="188">Help explains the calculation and links to sources.</text>
+  </g>
+</svg>

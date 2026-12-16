@@ -1,0 +1,28 @@
+:root {
+  color-scheme: light;
+
+  --paper: #f7f7f5;
+  --white: #fff;
+  --ink: #1c1c1e;
+  --muted: #656569;
+  --line: #e7e7e8;
+  --edge: #909095;
+  --track: #efeff0;
+  --energy: #fa2d49;
+  --red: #c31c36;
+  --blush: #fff1f3;
+  --activity: #ff958c;
+  --focus: #b02240;
+  --clear: transparent;
+  --veil: rgb(28 28 30 / 42%);
+  --lift: 0 4px 12px rgb(28 28 30 / 4%), 0 1px 2px rgb(28 28 30 / 3%);
+  --switch: 0 1px 4px rgb(28 28 30 / 15%);
+  --body:
+    -apple-system, blinkmacsystemfont, 'Inter', 'Hiragino Kaku Gothic ProN', 'Yu Gothic', system-ui,
+    sans-serif;
+  --radius: 24px;
+  --field-radius: 12px;
+  --ease: cubic-bezier(0.16, 1, 0.3, 1);
+  --press: 120ms;
+  --slide: 240ms;
+}

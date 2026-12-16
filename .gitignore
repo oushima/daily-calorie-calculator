@@ -1,5 +1,8 @@
-.vscode/
-api/
-db/
 node_modules/
-venv
+dist/
+records/
+.hallmark/
+.claude/settings.local.json
+.vscode/
+.DS_Store
+*.local
